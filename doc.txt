@@ -85,4 +85,13 @@ available here : (orm\framework\testcases\TestDatabaseMetaData.java)
 
 
 
-TODO FROM LECTURE-82 (PAGE.3)
+- tested foreign key
+
+
+- changes in Table class of database now it will not store list of foreign key
+
+
+- ForeignKeyColumnMappings class, ParentColumn class, Changes in DatabaseUtil
+
+
+- Completed DTOGenerator till lecture number 86
