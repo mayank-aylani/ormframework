@@ -5,22 +5,16 @@ import com.orm.annotation.*;
 public class EmployeeProjectMapping implements java.io.Serializable,Comparable<EmployeeProjectMapping>
 {
 @NotNull
-@MaxLength(50)
-@PrimaryKey
-@Column(name="emp_id")
-private String empId;
+@ForeignKey(columnName="emp_id",parentColumnName="emp_id")
+private Employee employee;
 
 @NotNull
-@MaxLength(10)
-@PrimaryKey
-@Column(name="project_code")
-private int projectCode;
+@ForeignKey(columnName="project_code",parentColumnName="code")
+private Project project;
 
 @NotNull
-@MaxLength(10)
-@PrimaryKey
-@Column(name="technology_code")
-private int technologyCode;
+@ForeignKey(columnName="technology_code",parentColumnName="code")
+private Technology technology;
 
 @NotNull
 @MaxLength(10)
@@ -33,31 +27,31 @@ private java.sql.Date endDate;
 
 public EmployeeProjectMapping()
 {
-this.empId="";
-this.projectCode=0;
-this.technologyCode=0;
+this.employee=null;
+this.project=null;
+this.technology=null;
 this.startDate=null;
 this.endDate=null;
 }
-public EmployeeProjectMapping(String empId,int projectCode,int technologyCode,java.sql.Date startDate,java.sql.Date endDate)
+public EmployeeProjectMapping(Employee employee,Project project,Technology technology,java.sql.Date startDate,java.sql.Date endDate)
 {
-this.empId=empId;
-this.projectCode=projectCode;
-this.technologyCode=technologyCode;
+this.employee=employee;
+this.project=project;
+this.technology=technology;
 this.startDate=startDate;
 this.endDate=endDate;
 }
-public void setEmpId(String empId)
+public void setEmployee(Employee employee)
 {
-this.empId=empId;
+this.employee=employee;
 }
-public void setProjectCode(int projectCode)
+public void setProject(Project project)
 {
-this.projectCode=projectCode;
+this.project=project;
 }
-public void setTechnologyCode(int technologyCode)
+public void setTechnology(Technology technology)
 {
-this.technologyCode=technologyCode;
+this.technology=technology;
 }
 public void setStartDate(java.sql.Date startDate)
 {
@@ -67,17 +61,17 @@ public void setEndDate(java.sql.Date endDate)
 {
 this.endDate=endDate;
 }
-public String getEmpId()
+public Employee getEmployee()
 {
-return this.empId;
+return this.employee;
 }
-public int getProjectCode()
+public Project getProject()
 {
-return this.projectCode;
+return this.project;
 }
-public int getTechnologyCode()
+public Technology getTechnology()
 {
-return this.technologyCode;
+return this.technology;
 }
 public java.sql.Date getStartDate()
 {
@@ -87,22 +81,20 @@ public java.sql.Date getEndDate()
 {
 return this.endDate;
 }
-public boolean equals(EmployeeProjectMapping employeeProjectMapping)
-{
-return this.empId.equals(employeeProjectMapping.empId) && this.projectCode==employeeProjectMapping.projectCode && this.technologyCode==employeeProjectMapping.technologyCode;
 }
-public int compareTo(EmployeeProjectMapping employeeProjectMapping)
+{
+return this.employee.equals(employeeProjectMapping.employee) && this.project.equals(employeeProjectMapping.project) && this.technology.equals(employeeProjectMapping.technology);
+}
 {
 int ret;
-ret=this.empId.compareTo(employeeProjectMapping.empId);
+ret=this.employee.compareTo(employeeProjectMapping.employee);
 if(ret!=0) return ret;
-ret=this.projectCode-employeeProjectMapping.projectCode;
+ret=this.project.compareTo(employeeProjectMapping.project);
 if(ret!=0) return ret;
-ret=this.technologyCode-employeeProjectMapping.technologyCode;
+ret=this.technology.compareTo(employeeProjectMapping.technology);
 return ret;
 }
-public int hashCode()
 {
-return java.util.Objects.hash(this.empId,this.projectCode,this.technologyCode);
+return java.util.Objects.hash(this.employee,this.project,this.technology);
 }
 }

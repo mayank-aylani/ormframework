@@ -1,3 +1,10 @@
+/*
+Assignment
+Make changes,
+get (2) maps related to foreign key from table
+Phase 1 while generating private properties, constructors and setter
+and getter make the necessary changes
+*/
 package com.orm;
 import java.io.*;
 import java.sql.*;
@@ -15,33 +22,35 @@ javaTypes=new HashMap<String,String>();
 javaTypes.put("INT","int");
 javaTypes.put("BIGINT","long");
 javaTypes.put("SMALLINT","short");
-javaTypes.put("TINYINT","byte"); javaTypes.put("DECIMAL","java.math.BigDecimal");
+javaTypes.put("TINYINT","byte"); 
+javaTypes.put("DECIMAL","java.math.BigDecimal");
 javaTypes.put("FLOAT","float");
 javaTypes.put("DOUBLE","double");
 javaTypes.put("VARCHAR","String");
 javaTypes.put("TEXT","String");
 javaTypes.put("CHAR","String");
 javaTypes.put("DATE","java.sql.Date");
-javaTypes.put("DATETIME","java.sql.Timestamp"); 
-javaTypes.put("TIMESTAMP","java.sql.Timestamp");
+javaTypes.put("DATETIME","java.sql.TimeStamp"); 
+javaTypes.put("TIMESTAMP","java.sql.TimeStamp");
 javaTypes.put("BOOLEAN","boolean");
 javaTypes.put("BIT","boolean");
-// to be added
+// add more (do it on your own)
 defaultValues=new HashMap<String,String>();
 defaultValues.put("int","0");
 defaultValues.put("long","0");
 defaultValues.put("short","0");
-defaultValues.put("byte","0"); defaultValues.put("java.math.BigDecimal","new java.math.BigDecimal(\"0.0\")");
+defaultValues.put("byte","0"); 
+defaultValues.put("java.math.BigDecimal","new java.math.BigDecimal(\"0.0\")");
 defaultValues.put("float","0.0f");
 defaultValues.put("double","0.0");
 defaultValues.put("String","\"\"");
 defaultValues.put("String","\"\"");
 defaultValues.put("String","\"\"");
 defaultValues.put("java.sql.Date","null");
-defaultValues.put("java.sql.Timestamp","null");
-defaultValues.put("java.sql.Timestamp","null");
+defaultValues.put("java.sql.TimeStamp","null");
+defaultValues.put("java.sql.TimeStamp","null");
 defaultValues.put("boolean","false");
-// to be added
+// add more (do it on your own)
 }
 public static void main(String args[])
 {
@@ -128,7 +137,8 @@ Vector<String> tablePrimaryKeys=new Vector<>();
 Vector<String> primaryKeys=new Vector<>();
 Vector<String> primaryKeyTypes=new Vector<>();
 List<com.orm.db.Table> tables=database.getTables();
-List<TableColumn> tableColumns; if(tables.size()==0) throw new Exception("Nothing to generate");
+List<TableColumn> tableColumns; 
+if(tables.size()==0) throw new Exception("Nothing to generate");
 String javaFileName;
 File javaFile;
 String defaultValue;
@@ -142,9 +152,19 @@ String javaPropertyType;
 int counter;
 String classPointerName;
 String pkName,pkType;
-TableColumn tc;
+TableColumn tc; 
+ForeignKeyColumnMappings foreignKeyColumnMappings; 
+Map<String,ForeignKeyColumnMappings> foreignKeyColumnMappingsMap;
+Map<String,ParentColumn> parentColumnsMap;
+String foreignKeyName;
+Map<String,String> foreignKeyNamesMap;
+String parentTableColumnName;
+String parentTableName;
+ParentColumn parentColumn;
 for(com.orm.db.Table t:tables)
 {
+foreignKeyColumnMappingsMap=t.getForeignKeyColumnMappingsMap();
+foreignKeyNamesMap=t.getForeignKeyNamesMap();
 tablePrimaryKeys.clear();
 primaryKeys.clear();
 primaryKeyTypes.clear();
@@ -158,7 +178,33 @@ javaFileName=className+".java";
 tableColumns=t.getTableColumns();
 for(TableColumn tableColumn:tableColumns)
 {
-if(tableColumn.getHasPrimaryKeyConstraintApplied()) tablePrimaryKeys.add(tableColumn.getName()); javaPropertyName=getPropertyName(tableColumn.getName());
+foreignKeyName=foreignKeyNamesMap.get(tableColumn.getName());
+if(foreignKeyName!=null)
+{
+foreignKeyColumnMappings=foreignKeyColumnMappingsMap.get(foreignKeyName); 
+parentTableName=foreignKeyColumnMappings.getParentTableName(); 
+parentColumnsMap=foreignKeyColumnMappings.getParentColumnsMap(); 
+parentColumn=parentColumnsMap.get(tableColumn.getName());
+if(parentColumn.getKeySequence()>1) continue; 
+javaPropertyName=getPropertyName(parentTableName);
+properties.add(javaPropertyName); 
+javaPropertyType=javaPropertyName.substring(0,1).toUpperCase();
+if(javaPropertyName.length()>0)
+{
+javaPropertyType=javaPropertyType+javaPropertyName.substring(1);
+}
+propertyTypes.add(javaPropertyType); 
+if(tableColumn.getHasPrimaryKeyConstraintApplied()) tablePrimaryKeys.add(tableColumn.getName()); 
+if(tableColumn.getHasPrimaryKeyConstraintApplied())
+{
+primaryKeys.add(javaPropertyName);
+primaryKeyTypes.add(javaPropertyType);
+}
+}
+else
+{
+if(tableColumn.getHasPrimaryKeyConstraintApplied()) tablePrimaryKeys.add(tableColumn.getName()); 
+javaPropertyName=getPropertyName(tableColumn.getName());
 properties.add(javaPropertyName); 
 javaPropertyType=javaTypes.get(tableColumn.getType());
 propertyTypes.add(javaPropertyType); 
@@ -166,6 +212,7 @@ if(tableColumn.getHasPrimaryKeyConstraintApplied())
 {
 primaryKeys.add(javaPropertyName);
 primaryKeyTypes.add(javaPropertyType);
+}
 }
 }
 javaFile=new File(packageDirectory,javaFileName);
@@ -203,7 +250,9 @@ randomAccessFile.writeBytes(line);
 // property declaration starts
 for(index=0;index<properties.size();++index)
 {
-tc=tableColumns.get(index);
+tc=tableColumns.get(index); foreignKeyName=foreignKeyNamesMap.get(tc.getName());
+if(foreignKeyName==null)
+{
 if(tc.getHasNotNullConstraintApplied())
 {
 randomAccessFile.writeBytes("@NotNull\n");
@@ -221,11 +270,31 @@ if(tc.getHasUniqueConstraintApplied() && tc.getHasPrimaryKeyConstraintApplied()=
 {
 randomAccessFile.writeBytes("@Unique\n");
 }
-if(tc.getHasPrimaryKeyConstraintApplied())
+if(tc.getHasPrimaryKeyConstraintApplied() && tablePrimaryKeys.size()==1)
 {
 randomAccessFile.writeBytes("@PrimaryKey\n");
 }
-randomAccessFile.writeBytes("@Column(name=\""+tc.getName()+"\")\n"); 
+randomAccessFile.writeBytes("@Column(name=\""+tc.getName()+"\")\n");
+}
+else
+{
+foreignKeyColumnMappings=foreignKeyColumnMappingsMap.get(foreignKeyName); 
+parentColumnsMap=foreignKeyColumnMappings.getParentColumnsMap(); 
+parentColumn=parentColumnsMap.get(tc.getName());
+if(tc.getHasNotNullConstraintApplied())
+{
+randomAccessFile.writeBytes("@NotNull\n");
+}
+if(tc.getHasUniqueConstraintApplied() && tc.getHasPrimaryKeyConstraintApplied()==false)
+{
+randomAccessFile.writeBytes("@Unique\n");
+}
+if(tc.getHasPrimaryKeyConstraintApplied() && tablePrimaryKeys.size()==1)
+{
+randomAccessFile.writeBytes("@PrimaryKey\n");
+}
+randomAccessFile.writeBytes("@ForeignKey(columnName=\""+tc.getName()+"\",parentColumnName=\""+parentColumn.getName()+"\")\n");
+}
 line="private "+propertyTypes.get(index)+" "+properties.get(index)+";\n";
 randomAccessFile.writeBytes(line);
 randomAccessFile.writeBytes("\n");
@@ -340,8 +409,7 @@ line="}\n";
 randomAccessFile.writeBytes(line);
 index++;
 }
-// equals starts 
-line="public boolean equals("+className+" "+classPointerName+")\n";
+// equals starts line="public boolean equals("+className+" "+classPointerName+")\n";
 randomAccessFile.writeBytes(line);
 line="{\n";
 randomAccessFile.writeBytes(line);
@@ -366,8 +434,7 @@ index++;
 randomAccessFile.writeBytes(";\n");
 line="}\n";
 randomAccessFile.writeBytes(line);
-// compareTo starts 
-randomAccessFile.writeBytes("public int compareTo("+className+" "+classPointerName+")\n");
+// compareTo starts randomAccessFile.writeBytes("public int compareTo("+className+" "+classPointerName+")\n");
 randomAccessFile.writeBytes("{\n");
 randomAccessFile.writeBytes("int ret;\n");
 index=0;
@@ -401,8 +468,7 @@ randomAccessFile.writeBytes("return ret;\n");
 ++index;
 }
 randomAccessFile.writeBytes("}\n");
-// hashCode starts 
-randomAccessFile.writeBytes("public int hashCode()\n");
+// hashCode starts randomAccessFile.writeBytes("public int hashCode()\n");
 randomAccessFile.writeBytes("{\n"); 
 randomAccessFile.writeBytes("return java.util.Objects.hash(");
 index=0;

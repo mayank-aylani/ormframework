@@ -15,9 +15,8 @@ private String empId;
 private String name;
 
 @NotNull
-@MaxLength(10)
-@Column(name="department_code")
-private int departmentCode;
+@ForeignKey(columnName="department_code",parentColumnName="code")
+private Department department;
 
 @NotNull
 @MaxLength(10)
@@ -44,17 +43,17 @@ public Employee()
 {
 this.empId="";
 this.name="";
-this.departmentCode=0;
+this.department=null;
 this.dateOfBirth=null;
 this.gender="";
 this.grossSalary=new java.math.BigDecimal("0.0");
 this.isIndian=false;
 }
-public Employee(String empId,String name,int departmentCode,java.sql.Date dateOfBirth,String gender,java.math.BigDecimal grossSalary,boolean isIndian)
+public Employee(String empId,String name,Department department,java.sql.Date dateOfBirth,String gender,java.math.BigDecimal grossSalary,boolean isIndian)
 {
 this.empId=empId;
 this.name=name;
-this.departmentCode=departmentCode;
+this.department=department;
 this.dateOfBirth=dateOfBirth;
 this.gender=gender;
 this.grossSalary=grossSalary;
@@ -68,9 +67,9 @@ public void setName(String name)
 {
 this.name=name;
 }
-public void setDepartmentCode(int departmentCode)
+public void setDepartment(Department department)
 {
-this.departmentCode=departmentCode;
+this.department=department;
 }
 public void setDateOfBirth(java.sql.Date dateOfBirth)
 {
@@ -96,9 +95,9 @@ public String getName()
 {
 return this.name;
 }
-public int getDepartmentCode()
+public Department getDepartment()
 {
-return this.departmentCode;
+return this.department;
 }
 public java.sql.Date getDateOfBirth()
 {
@@ -116,17 +115,15 @@ public boolean getIsIndian()
 {
 return this.isIndian;
 }
-public boolean equals(Employee employee)
+}
 {
 return this.empId.equals(employee.empId);
 }
-public int compareTo(Employee employee)
 {
 int ret;
 ret=this.empId.compareTo(employee.empId);
 return ret;
 }
-public int hashCode()
 {
 return java.util.Objects.hash(this.empId);
 }

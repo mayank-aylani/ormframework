@@ -47,17 +47,15 @@ public String getTitle()
 {
 return this.title;
 }
-public boolean equals(Project project)
+}
 {
 return this.code==project.code;
 }
-public int compareTo(Project project)
 {
 int ret;
 ret=this.code-project.code;
 return ret;
 }
-public int hashCode()
 {
 return java.util.Objects.hash(this.code);
 }
