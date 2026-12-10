@@ -47,15 +47,17 @@ public String getName()
 {
 return this.name;
 }
-}
+public boolean equals(Technology technology)
 {
 return this.code==technology.code;
 }
+public int compareTo(Technology technology)
 {
 int ret;
 ret=this.code-technology.code;
 return ret;
 }
+public int hashCode()
 {
 return java.util.Objects.hash(this.code);
 }

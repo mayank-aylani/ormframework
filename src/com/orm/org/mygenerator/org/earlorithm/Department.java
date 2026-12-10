@@ -47,15 +47,17 @@ public String getName()
 {
 return this.name;
 }
-}
+public boolean equals(Department department)
 {
 return this.code==department.code;
 }
+public int compareTo(Department department)
 {
 int ret;
 ret=this.code-department.code;
 return ret;
 }
+public int hashCode()
 {
 return java.util.Objects.hash(this.code);
 }

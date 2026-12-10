@@ -115,15 +115,17 @@ public boolean getIsIndian()
 {
 return this.isIndian;
 }
-}
+public boolean equals(Employee employee)
 {
 return this.empId.equals(employee.empId);
 }
+public int compareTo(Employee employee)
 {
 int ret;
 ret=this.empId.compareTo(employee.empId);
 return ret;
 }
+public int hashCode()
 {
 return java.util.Objects.hash(this.empId);
 }

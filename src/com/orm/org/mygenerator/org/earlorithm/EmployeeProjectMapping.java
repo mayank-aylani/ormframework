@@ -81,10 +81,11 @@ public java.sql.Date getEndDate()
 {
 return this.endDate;
 }
-}
+public boolean equals(EmployeeProjectMapping employeeProjectMapping)
 {
 return this.employee.equals(employeeProjectMapping.employee) && this.project.equals(employeeProjectMapping.project) && this.technology.equals(employeeProjectMapping.technology);
 }
+public int compareTo(EmployeeProjectMapping employeeProjectMapping)
 {
 int ret;
 ret=this.employee.compareTo(employeeProjectMapping.employee);
@@ -94,6 +95,7 @@ if(ret!=0) return ret;
 ret=this.technology.compareTo(employeeProjectMapping.technology);
 return ret;
 }
+public int hashCode()
 {
 return java.util.Objects.hash(this.employee,this.project,this.technology);
 }
