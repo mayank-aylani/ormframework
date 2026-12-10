@@ -95,3 +95,6 @@ available here : (orm\framework\testcases\TestDatabaseMetaData.java)
 
 
 - Completed DTOGenerator till lecture number 86
+
+
+- completed till select statement in LECTURE-96
