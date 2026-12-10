@@ -409,7 +409,8 @@ line="}\n";
 randomAccessFile.writeBytes(line);
 index++;
 }
-// equals starts line="public boolean equals("+className+" "+classPointerName+")\n";
+// equals starts 
+line="public boolean equals("+className+" "+classPointerName+")\n";
 randomAccessFile.writeBytes(line);
 line="{\n";
 randomAccessFile.writeBytes(line);
@@ -434,7 +435,8 @@ index++;
 randomAccessFile.writeBytes(";\n");
 line="}\n";
 randomAccessFile.writeBytes(line);
-// compareTo starts randomAccessFile.writeBytes("public int compareTo("+className+" "+classPointerName+")\n");
+// compareTo starts 
+randomAccessFile.writeBytes("public int compareTo("+className+" "+classPointerName+")\n");
 randomAccessFile.writeBytes("{\n");
 randomAccessFile.writeBytes("int ret;\n");
 index=0;
@@ -468,7 +470,8 @@ randomAccessFile.writeBytes("return ret;\n");
 ++index;
 }
 randomAccessFile.writeBytes("}\n");
-// hashCode starts randomAccessFile.writeBytes("public int hashCode()\n");
+// hashCode starts 
+randomAccessFile.writeBytes("public int hashCode()\n");
 randomAccessFile.writeBytes("{\n"); 
 randomAccessFile.writeBytes("return java.util.Objects.hash(");
 index=0;
@@ -489,7 +492,8 @@ randomAccessFile.writeBytes(");\n");
 randomAccessFile.writeBytes("}\n");
 // optional, toString strats
 // do it yourself
-line="}\n"; // class ends
+line="}\n"; 
+// class ends
 randomAccessFile.writeBytes(line);
 randomAccessFile.close();
 }
