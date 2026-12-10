@@ -4,14 +4,14 @@ import java.util.*;
 import com.orm.exceptions.*;
 public class DatabaseUtil
 {
-private DatabaseUtil(){}
+private DatabaseUtil(){} 
 public static Database getDatabase(Connection connection) throws DBException
 {
 Database database=new Database();
 try
 {
 DatabaseMetaData databaseMetaData=connection.getMetaData();
-ResultSet tablesResultSet;
+ResultSet tablesResultSet; 
 tablesResultSet=databaseMetaData.getTables(connection.getCatalog(),null,"%",new String[]{"TABLE"});
 List<Table> tables=new ArrayList<>();
 List<TableColumn> tableColumns;
@@ -34,52 +34,82 @@ String primaryKeyColumnName;
 String uniqueKeyColumnName;
 ResultSet primaryKeysResultSet;
 ResultSet uniqueKeysResultSet;
+Map<String,String> foreignKeyNamesMap; 
+Map<String,ForeignKeyColumnMappings> foreignKeyColumnMappingsMap;
+int keySequence;
+String foreignKeyName;
+String foreignKeyColumnName;
+String parentTableName;
+String parentTableColumnName; 
+ForeignKeyColumnMappings foreignKeyColumnMappings;
+ResultSet foreignKeysResultSet;
 while(tablesResultSet.next())
 {
-table=new Table();
-tableColumns=new ArrayList<TableColumn>();
 tableName=tablesResultSet.getString("TABLE_NAME");
 if(tableName==null) continue;
 tableName=tableName.trim();
 if(tableName.length()==0) continue;
+foreignKeyNamesMap=new HashMap<>(); 
+foreignKeyColumnMappingsMap=new HashMap<>(); 
+foreignKeysResultSet=databaseMetaData.getImportedKeys(connection.getCatalog(),null,tableName);
+while(foreignKeysResultSet.next())
+{
+parentTableName=foreignKeysResultSet.getString("PKTABLE_NAME"); 
+parentTableColumnName=foreignKeysResultSet.getString("PKCOLUMN_NAME"); 
+foreignKeyColumnName=foreignKeysResultSet.getString("FKCOLUMN_NAME"); 
+keySequence=foreignKeysResultSet.getInt("KEY_SEQ"); 
+foreignKeyName=foreignKeysResultSet.getString("FK_NAME"); 
+foreignKeyNamesMap.put(foreignKeyColumnName,foreignKeyName); 
+foreignKeyColumnMappings=foreignKeyColumnMappingsMap.get(foreignKeyName);
+if(foreignKeyColumnMappings==null)
+{
+foreignKeyColumnMappings=new ForeignKeyColumnMappings(parentTableName); 
+foreignKeyColumnMappingsMap.put(foreignKeyName,foreignKeyColumnMappings);
+}
+foreignKeyColumnMappings.getParentColumnsMap().put(foreignKeyColumnName,new ParentColumn(parentTableColumnName,keySequence));
+}
+foreignKeysResultSet.close();
+table=new Table(); 
+table.setForeignKeyNamesMap(foreignKeyNamesMap); 
+table.setForeignKeyColumnMappingsMap(foreignKeyColumnMappingsMap);
+tableColumns=new ArrayList<TableColumn>();
 table.setName(tableName);
-primaryKeysSet=new HashSet<>();
+primaryKeysSet=new HashSet<>(); 
 primaryKeysResultSet=databaseMetaData.getPrimaryKeys(connection.getCatalog(),null,tableName);
 while(primaryKeysResultSet.next())
 {
 primaryKeyColumnName=primaryKeysResultSet.getString("COLUMN_NAME").trim();
 primaryKeysSet.add(primaryKeyColumnName);
 }
-primaryKeysResultSet.close();
+primaryKeysResultSet.close(); 
 uniqueKeysResultSet=databaseMetaData.getIndexInfo(connection.getCatalog(),null,tableName,true,false);
 uniqueKeysSet=new HashSet<>();
 while(uniqueKeysResultSet.next())
 {
 uniqueKeyColumnName=uniqueKeysResultSet.getString("COLUMN_NAME");
-if(uniqueKeyColumnName!=null) uniqueKeysSet.add(uniqueKeyColumnName);
+uniqueKeysSet.add(uniqueKeyColumnName);
 }
-uniqueKeysResultSet.close();
-columnsResultSet=databaseMetaData.getColumns(connection.getCatalog(),null,tableName,"%");
+uniqueKeysResultSet.close(); columnsResultSet=databaseMetaData.getColumns(connection.getCatalog(),null,tableName,"%");
 while(columnsResultSet.next())
 {
 columnName=columnsResultSet.getString("COLUMN_NAME").trim();
-if(columnName.length()==0) continue;
-typeName=columnsResultSet.getString("TYPE_NAME").trim();
-columnSize=columnsResultSet.getInt("COLUMN_SIZE");
-decimalDigits=columnsResultSet.getInt("DECIMAL_DIGITS");
-isNullable=columnsResultSet.getString("IS_NULLABLE");
-defaultValue=columnsResultSet.getString("COLUMN_DEF");
-isAutoIncrement=columnsResultSet.getString("IS_AUTOINCREMENT");
+if(columnName.length()==0) continue; 
+typeName=columnsResultSet.getString("TYPE_NAME").trim(); 
+columnSize=columnsResultSet.getInt("COLUMN_SIZE"); 
+decimalDigits=columnsResultSet.getInt("DECIMAL_DIGITS"); 
+isNullable=columnsResultSet.getString("IS_NULLABLE"); 
+defaultValue=columnsResultSet.getString("COLUMN_DEF"); 
+isAutoIncrement=columnsResultSet.getString("IS_AUTOINCREMENT"); 
 isPrimaryKey=primaryKeysSet.contains(columnName);
 isUnique=uniqueKeysSet.contains(columnName);
 tableColumn=new TableColumn();
 tableColumn.setName(columnName);
 tableColumn.setWidth(columnSize);
 tableColumn.setPrecision(decimalDigits);
-tableColumn.setType(typeName);
-tableColumn.setHasPrimaryKeyConstraintApplied(isPrimaryKey);
-tableColumn.setIsAutoIncrementable("YES".equalsIgnoreCase(isAutoIncrement));
-tableColumn.setHasNotNullConstraintApplied("NO".equalsIgnoreCase(isNullable));
+tableColumn.setType(typeName); 
+tableColumn.setHasPrimaryKeyConstraintApplied(isPrimaryKey); 
+tableColumn.setIsAutoIncrementable(isAutoIncrement.equalsIgnoreCase("YES")); 
+tableColumn.setHasNotNullConstraintApplied(isNullable.equalsIgnoreCase("NO")); 
 tableColumn.setHasUniqueConstraintApplied(isUnique);
 tableColumn.setDefaultValue(defaultValue);
 tableColumns.add(tableColumn);
