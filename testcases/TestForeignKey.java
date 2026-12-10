@@ -17,14 +17,11 @@ public static void main(String gg[])
 {
 try
 {
-map<String,String> columnsMap=new HashMap<>(); map<string,ForeignKeyMapping> foreignKeysMap=new HashMap();
+Map<String,String> columnsMap=new HashMap<>(); 
+Map<String,ForeignKeyMapping> foreignKeysMap=new HashMap();
 Connection connection=DBConnector.connect(); 
 DatabaseMetaData databaseMetaData=connection.getMetaData();
-ResultSet foreignKeysResultSet; 
-//foreignKeysResultSet=databaseMetaData.getImportedKeys(connection.getCatalog(),null,"employee"); 
-//foreignKeysResultSet=databaseMetaData.getImportedKeys(connection.getCatalog(),null,"employee_project_mapping"); 
-//foreignKeysResultSet=databaseMetaData.getImportedKeys(connection.getCatalog(),null,"booking"); 
-foreignKeysResultSet=databaseMetaData.getImportedKeys(connection.getCatalog(),null,"bill");
+ResultSet foreignKeysResultSet; //foreignKeysResultSet=databaseMetaData.getImportedKeys(connection.getCatalog(),null,"employee"); //foreignKeysResultSet=databaseMetaData.getImportedKeys(connection.getCatalog(),null,"employee_project_mapping"); //foreignKeysResultSet=databaseMetaData.getImportedKeys(connection.getCatalog(),null,"booking"); foreignKeysResultSet=databaseMetaData.getImportedKeys(connection.getCatalog(),null,"bill");
 int keySequence;
 String foreignKeyName;
 String foreignKeyColumnName;
@@ -33,14 +30,10 @@ String parentTableName;
 String parentTableColumnName;
 while(foreignKeysResultSet.next())
 {
-parentTableName=foreignKeysResultSet.getString("PKTABLE_NAME"); 
-parentTableColumnName=foreignKeysResultSet.getString("PKCOLUMN_NAME"); 
-foreignKeyTableName=foreignKeysResultSet.getString("FKTABLE_NAME"); 
-foreignKeyColumnName=foreignKeysResultSet.getString("FKCOLUMN_NAME"); 
+parentTableName=foreignKeysResultSet.getString("PKTABLE_NAME"); parentTableColumnName=foreignKeysResultSet.getString("PKCOLUMN_NAME"); foreignKeyTableName=foreignKeysResultSet.getString("FKTABLE_NAME"); foreignKeyColumnName=foreignKeysResultSet.getString("FKCOLUMN_NAME"); 
 keySequence=foreignKeysResultSet.getInt("KEY_SEQ"); 
 foreignKeyName=foreignKeysResultSet.getString("FK_NAME"); 
-columnsMap.put(foreignKeyColumnName,foreignKeyName); 
-System.out.println(foreignKeyName+","+keySequence+","+foreignKeyTableName+","+foreignKeyColumnName+","+parentTableName+","+parentTableColumnName);
+columnsMap.put(foreignKeyColumnName,foreignKeyName); System.out.println(foreignKeyName+","+keySequence+","+foreignKeyTableName+","+foreignKeyColumnName+","+parentTableName+","+parentTableColumnName);
 }
 foreignKeysResultSet.close();
 connection.close();

@@ -1,0 +1,1 @@
+java -classpath ..\lib\*;..\classes;. %1
